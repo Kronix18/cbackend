@@ -1,0 +1,5 @@
+*appsettings*
+*appsettings.*.json*
+bin/
+obj/
+*.user

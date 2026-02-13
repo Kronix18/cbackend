@@ -1,0 +1,358 @@
+@baseUrl = http://localhost:5010
+
+### REGISTRATION TESTS
+
+### TP - Register Free user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "free_user",
+  "email": "free@example.com",
+  "password": "Password123!",
+  "name": "Free",
+  "surname": "User",
+  "role": "Free"
+}
+
+### TP - Register Premium user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "premium_user",
+  "email": "premium@example.com",
+  "password": "SecurePass456!",
+  "name": "Premium",
+  "surname": "User",
+  "role": "Premium"
+}
+
+### TP - Register Enterprise user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "enterprise_user",
+  "email": "enterprise@example.com",
+  "password": "EnterprisePass789!",
+  "name": "Enterprise",
+  "surname": "User",
+  "role": "Enterprise"
+}
+
+### TP - Register Admin user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "admin_user",
+  "email": "admin@example.com",
+  "password": "AdminPass000!",
+  "name": "Admin",
+  "surname": "User",
+  "role": "Admin"
+}
+
+### FP - Register duplicate username (should fail)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "free_user",
+  "email": "different@example.com",
+  "password": "Password123!",
+  "name": "Different",
+  "surname": "User",
+  "role": "Free"
+}
+
+### TN - Register with empty username (invalid)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "",
+  "email": "invalid@example.com",
+  "password": "Password123!",
+  "name": "Invalid",
+  "surname": "User",
+  "role": "Free"
+}
+
+### TN - Register with empty password (invalid)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "invalid_user",
+  "email": "invalid@example.com",
+  "password": "",
+  "name": "Invalid",
+  "surname": "User",
+  "role": "Free"
+}
+
+### TN - Register with null username (invalid)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": null,
+  "email": "invalid@example.com",
+  "password": "Password123!",
+  "name": "Invalid",
+  "surname": "User",
+  "role": "Free"
+}
+
+### LOGIN TESTS
+
+### TP - Login with valid Free user credentials
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "free_user",
+  "password": "Password123!"
+}
+
+### TP - Login with valid Premium user credentials
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "premium_user",
+  "password": "SecurePass456!"
+}
+
+### TP - Login with valid Enterprise user credentials
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "enterprise_user",
+  "password": "EnterprisePass789!"
+}
+
+### TP - Login with valid Admin user credentials
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin_user",
+  "password": "AdminPass000!"
+}
+
+### FN - Login with incorrect password
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "free_user",
+  "password": "WrongPassword123!"
+}
+
+### FN - Login with non-existent user
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "non_existent_user",
+  "password": "Password123!"
+}
+
+### TN - Login with empty username (invalid)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "",
+  "password": "Password123!"
+}
+
+### TN - Login with empty password (invalid)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "free_user",
+  "password": ""
+}
+
+### USER RETRIEVAL TESTS
+
+### TP - Get all users (should return array with all registered users)
+GET {{baseUrl}}/api/users
+
+### TP - Get Free user by username (verify AccessPlan and ApiLimits)
+GET {{baseUrl}}/api/users/free_user
+
+### TP - Get Premium user by username (verify higher ApiLimits)
+GET {{baseUrl}}/api/users/premium_user
+
+### TP - Get Enterprise user by username (verify enterprise ApiLimits)
+GET {{baseUrl}}/api/users/enterprise_user
+
+### TP - Get Admin user by username (verify admin ApiLimits)
+GET {{baseUrl}}/api/users/admin_user
+
+### TN - Get non-existent user (should return 404)
+GET {{baseUrl}}/api/users/does_not_exist
+
+### TN - Get user with invalid username format
+GET {{baseUrl}}/api/users/!!!invalid!!!
+
+### API LIMITS VERIFICATION
+
+### TP - Verify Free user has correct API limits (500/day, 30/min)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "free_user",
+  "password": "Password123!"
+}
+
+### TP - Verify Premium user has correct API limits (5000/day, 300/min)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "premium_user",
+  "password": "SecurePass456!"
+}
+
+### TP - Verify Enterprise user has correct API limits (50000/day, 1000/min)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "enterprise_user",
+  "password": "EnterprisePass789!"
+}
+
+### TP - Verify Admin user has correct API limits (100000/day, 2000/min)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin_user",
+  "password": "AdminPass000!"
+}
+
+### EDGE CASES & BOUNDARY TESTS
+
+### TP - Register user with minimum valid data
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "minuser",
+  "email": "min@test.com",
+  "password": "P@ss1",
+  "name": "M",
+  "surname": "U",
+  "role": "Free"
+}
+
+### TP - Register user with very long email
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "longemailu",
+  "email": "verylongemailaddressthatisvalidbutquitelong@examplewithsubdomain.co.uk",
+  "password": "Password123!",
+  "name": "Long",
+  "surname": "Email",
+  "role": "Free"
+}
+
+### TP - Register user with special characters in name
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "special_user",
+  "email": "special@example.com",
+  "password": "Password123!",
+  "name": "José",
+  "surname": "O'Brien",
+  "role": "Premium"
+}
+
+### TP - Register with default Free role when not specified
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "default_role_user",
+  "email": "default@example.com",
+  "password": "Password123!",
+  "name": "Default",
+  "surname": "Role"
+}
+
+### TP - Case-sensitive username test
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "FREE_USER",
+  "password": "Password123!"
+}
+
+### TP - Get all users and verify response structure
+GET {{baseUrl}}/api/users
+
+
+### STOCK API ENDPOINTS TESTS
+
+### TP - Get stock data by symbol (AAPL)
+GET {{baseUrl}}/api/stocks/AAPL
+
+### TP - Get stock data by symbol (MSFT)
+GET {{baseUrl}}/api/stocks/MSFT
+
+### TP - Get stock data by symbol (GOOGL)
+GET {{baseUrl}}/api/stocks/GOOGL
+
+### FN - Get non-existent stock symbol
+GET {{baseUrl}}/api/stocks/INVALIDXYZ
+
+### TP - Get multiple stocks at once
+POST {{baseUrl}}/api/stocks/multiple
+Content-Type: application/json
+
+["AAPL", "MSFT", "GOOGL", "AMZN", "NVDA"]
+
+### TP - Get multiple stocks with single symbol
+POST {{baseUrl}}/api/stocks/multiple
+Content-Type: application/json
+
+["AAPL"]
+
+### TP - Get multiple stocks with empty list
+POST {{baseUrl}}/api/stocks/multiple
+Content-Type: application/json
+
+[]
+
+### TP - Get historical data for AAPL (last 30 days)
+GET {{baseUrl}}/api/stocks/AAPL/history?from=2026-01-13&to=2026-02-12
+
+### TP - Get historical data with specific date range
+GET {{baseUrl}}/api/stocks/MSFT/history?from=2026-01-01&to=2026-02-12
+
+### TP - Get historical data for single day
+GET {{baseUrl}}/api/stocks/GOOGL/history?from=2026-02-12&to=2026-02-12
+
+### TP - Filter stocks by sector
+GET {{baseUrl}}/api/stocks/filter?sector=Technology
+
+### TP - Filter stocks by industry
+GET {{baseUrl}}/api/stocks/filter?industry=Semiconductors
+
+
+
